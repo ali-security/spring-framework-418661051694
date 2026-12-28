@@ -193,17 +193,30 @@ public final class BridgeMethodResolver {
 			Class<?> candidateParameter = candidateParameters[i];
 			if (candidateParameter.isArray()) {
 				// An array type: compare the component type.
-				if (!candidateParameter.componentType().equals(genericParameter.getComponentType().toClass())) {
+				if (!candidateParameter.componentType().equals(toClass(genericParameter.getComponentType()))) {
 					return false;
 				}
 			}
 			// A non-array type: compare the type itself.
 			if (!ClassUtils.resolvePrimitiveIfNecessary(candidateParameter).equals(
-					ClassUtils.resolvePrimitiveIfNecessary(genericParameter.toClass()))) {
+					ClassUtils.resolvePrimitiveIfNecessary(toClass(genericParameter)))) {
 				return false;
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Variant of {@link ResolvableType#toClass()} which also resolves an array of
+	 * an unresolved generic to the corresponding array type (for example,
+	 * {@code Object[]} instead of {@code Object}).
+	 */
+	private static Class<?> toClass(ResolvableType type) {
+		Class<?> resolved = type.resolve();
+		if (resolved != null) {
+			return resolved;
+		}
+		return (type.isArray() ? toClass(type.getComponentType()).arrayType() : Object.class);
 	}
 
 	/**

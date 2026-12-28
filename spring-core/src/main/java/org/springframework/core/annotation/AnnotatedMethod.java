@@ -204,11 +204,24 @@ public class AnnotatedMethod {
 		}
 		for (int i = 0; i < paramTypes.length; i++) {
 			if (paramTypes[i] !=
-					ResolvableType.forMethodParameter(candidate, i, this.method.getDeclaringClass()).resolve()) {
+					toClass(ResolvableType.forMethodParameter(candidate, i, this.method.getDeclaringClass()))) {
 				return false;
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Variant of {@link ResolvableType#toClass()} which also resolves an array of
+	 * an unresolved generic to the corresponding array type (for example,
+	 * {@code Object[]} instead of {@code Object}).
+	 */
+	private static Class<?> toClass(ResolvableType type) {
+		Class<?> resolved = type.resolve();
+		if (resolved != null) {
+			return resolved;
+		}
+		return (type.isArray() ? toClass(type.getComponentType()).arrayType() : Object.class);
 	}
 
 
